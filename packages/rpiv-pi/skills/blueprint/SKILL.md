@@ -64,7 +64,7 @@ When this command is invoked:
 
 This is NOT a discovery sweep. Focus on DEPTH (how things work, what patterns to follow) not BREADTH (where things are).
 
-1. **Spawn parallel research agents** using the Agent tool:
+1. **Spawn parallel research agents** using the subagent tool:
 
    - Use **codebase-pattern-finder** to find existing implementations to model after — the primary template for code shape, using codebase-memory search plus exact snippet retrieval
 
@@ -368,18 +368,16 @@ Reuse the exact `file_path` string passed to `Write` at Step 5 — the runtime a
 Send both Agent calls in a single assistant message so they run in parallel:
 
 ```
-Agent({
-  subagent_type: "artifact-code-reviewer",
-  description: "post-finalization plan code review",
-  prompt: `Plan artifact: {Step-5 Write file_path, ls-verified}
+subagent({
+  agent: "artifact-code-reviewer",
+  task: `Plan artifact: {Step-5 Write file_path, ls-verified}
 
 Review the finalized plan against the live codebase at HEAD. Walk every Phase code fence, audit against code-quality / codebase-fit / actionability, emit one severity-tagged row per finding.`
 })
 
-Agent({
-  subagent_type: "artifact-coverage-reviewer",
-  description: "post-finalization plan coverage review",
-  prompt: `Plan artifact: {Step-5 Write file_path, ls-verified}
+subagent({
+  agent: "artifact-coverage-reviewer",
+  task: `Plan artifact: {Step-5 Write file_path, ls-verified}
 
 Review the finalized plan's verification-intent coverage. Walk every ## Verification Notes and ## Precedents & Lessons entry; for each, verify it lands in either a phase's ### Success Criteria: bullet or as a visible code mirror. Emit one severity-tagged row per uncovered entry.`
 })

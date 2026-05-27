@@ -8,11 +8,9 @@
   </a>
 </div>
 
-> **Pi compatibility** - `rpiv-pi` tracks `@earendil-works/pi-coding-agent` and `@tintinweb/pi-subagents` `0.10.x`. If you see peer-dep resolution issues after a Pi upgrade, open an issue.
+> **Pi compatibility** - `rpiv-pi` `1.13.x` targets `@earendil-works/pi-coding-agent` `0.74.x`, `pi-subagents` `0.25.x`, and `pi-web-access` `0.10.x`. If you see peer-dep resolution issues after a Pi upgrade, open an issue.
 
-> **⚠️ Upgrading to `@tintinweb/pi-subagents` `0.10.x`** - frontmatter tool gating changed: extension tools now route through `ext:<extension>/<tool>`. The bundled `web-search-researcher` is migrated - run `/rpiv-update-agents` to refresh it. Customised copies need a manual edit (see CHANGELOG).
-
-> **⚠️ Upgrading from `0.13.x`** - `1.0.0` swaps the subagent provider from `npm:pi-subagents` (nicobailon fork) back to `npm:@tintinweb/pi-subagents` (resumed maintenance). On first launch after upgrade you'll see *"rpiv-pi requires 1 sibling extension(s): @tintinweb/pi-subagents"* - **run `/rpiv-setup` once and restart Pi**. The setup dialog previews both changes (install `@tintinweb/pi-subagents`, remove `npm:pi-subagents` from `~/.pi/agent/settings.json`) and applies them only after you confirm. After restart, run `/rpiv-update-agents` to refresh the 12 bundled specialist frontmatters. Customised `<cwd>/.pi/agents/*.md` files are not touched. The tool name reverts from `subagent` → `Agent` (param `subagent_type`/`description`/`prompt`) - only your own custom skills/agents need editing; the bundled rpiv-pi specialists are migrated in this release.
+> **⚠️ Upgrading from the tintinweb runtime** - rpiv-pi uses nicobailon's `pi-subagents` again and now expects `pi-web-access` instead of `rpiv-web-tools` for web research. On first launch after upgrade you'll see missing-sibling warnings - **run `/rpiv-setup` once and restart Pi**. The setup dialog previews the changes (install `pi-subagents` + `pi-web-access`, remove stale `@tintinweb/pi-subagents` and `rpiv-web-tools` entries from `~/.pi/agent/settings.json`) and applies them only after you confirm. After restart, run `/rpiv-update-agents` to refresh the bundled specialist frontmatters. Customised `<cwd>/.pi/agents/*.md` files are not touched. The dispatch tool is `subagent` again (`agent` / `task` params). Local `file:` installs of both `pi-subagents` and `pi-web-access` are recognized as satisfied.
 
 Skill-based development workflow for [Pi Agent](https://github.com/badlogic/pi-mono) - discover, research, design, plan, implement, and validate. rpiv-pi extends Pi Agent with a pipeline of chained AI skills, codebase-memory-first discovery specialists, selective review/history/web subagents, and session lifecycle hooks for automatic context injection.
 
@@ -81,10 +79,10 @@ pi install npm:@juicesharp/rpiv-pi
 
 3. Restart your Pi Agent session.
 
-4. *(Optional)* Configure web search:
+4. *(Optional)* Use the bundled web-search curator:
 
 ```
-/web-search-config
+/websearch
 ```
 
 ### First Session
@@ -176,11 +174,11 @@ Invoke via `/skill:<name>` from inside a Pi Agent session.
 | `/btw` | Ask a side question without polluting the main conversation _(requires `@juicesharp/rpiv-btw`, opt-in)_ |
 | `/languages` | Pick the UI language for rpiv-* TUI strings (Deutsch / English / Español / Français / Português / Português (Brasil) / Русский / Українська) |
 | `/todos` | Show current todo list |
-| `/web-search-config` | Pick the active search provider and set its API key |
+| `/websearch` | Open pi-web-access search/curation UI |
 
 ### Agents
 
-Agents are dispatched automatically by skills via the `Agent` tool - you don't invoke them directly.
+Agents are dispatched automatically by skills via the `subagent` tool - you don't invoke them directly.
 
 | Agent | Purpose |
 |---|---|
@@ -212,18 +210,18 @@ Pi Agent discovers extensions via `"extensions": ["./extensions"]` and skills vi
 
 ## Configuration
 
-- **Web search** - run `/web-search-config` to pick a provider (Brave, Tavily, Serper, Exa, Jina, or Firecrawl) and set its API key; the per-provider env var (e.g. `BRAVE_SEARCH_API_KEY`, `EXA_API_KEY`) also works and takes precedence
+- **Web search** - `pi-web-access` works zero-config with Exa MCP. For direct API providers or overrides, edit `~/.pi/web-search.json` (for example `exaApiKey`, `perplexityApiKey`, `geminiApiKey`) or set env vars such as `EXA_API_KEY`, `PERPLEXITY_API_KEY`, or `GEMINI_API_KEY`. Use `/websearch` for the interactive curator, or `/curator` to toggle its workflow.
 - **Advisor** - run `/advisor` to select a reviewer model and reasoning effort
 - **Side questions** _(opt-in: `pi install npm:@juicesharp/rpiv-btw`)_ - type `/btw <question>` anytime (even mid-stream) to ask the primary model a one-off question; answer appears in a borderless bottom overlay and never enters the main conversation
 - **UI language** - run `/languages` to pick the locale for rpiv-* TUI strings, or pass `pi --locale <code>` at startup. Detection priority: flag → `~/.config/rpiv-i18n/locale.json` → `LANG` / `LC_ALL` → English. LLM-facing copy stays English by design
-- **Agent concurrency** - open the `/agents` overlay and tune `Settings → Max concurrency` to match your provider's rate limits. `@tintinweb/pi-subagents` owns this setting; rpiv-pi does not seed it.
+- **Agent concurrency** - open the `/agents` overlay and tune `Settings → Max concurrency` to match your provider's rate limits. `pi-subagents` owns this setting; rpiv-pi does not seed it.
 - **Agent profiles** - synced to `~/.pi/agent/agents/` from bundled defaults; refresh with `/rpiv-update-agents` (overwrites rpiv-managed files, preserves your custom agents).
 - **Non-default agent directory** - if you set `PI_CODING_AGENT_DIR` (e.g. `~/.config/pi/agent` for an XDG-style layout), rpiv-pi reads and writes the same `settings.json` Pi does — sibling detection, `/rpiv-setup`, and `/rpiv-update-agents` all follow the env var. Leading `~` is expanded.
 
 ## Uninstall
 
 1. Remove rpiv-pi from Pi: `pi uninstall npm:@juicesharp/rpiv-pi`
-2. Optional - uninstall the subagent runtime if no other plugin needs it: `pi uninstall npm:@tintinweb/pi-subagents`
+2. Optional - uninstall the subagent runtime if no other plugin needs it: `pi uninstall npm:pi-subagents`
 3. Restart Pi.
 
 ## Troubleshooting
@@ -233,7 +231,7 @@ Pi Agent discovers extensions via `"extensions": ["./extensions"]` and skills vi
 | Warning about missing siblings on session start | Sibling plugins not installed | Run `/rpiv-setup` |
 | `/rpiv-setup` fails on a package | Network or registry issue | Check connection, retry with `pi install npm:<pkg>`, re-run `/rpiv-setup` |
 | `/rpiv-setup` says "requires interactive mode" | Running in headless mode | Install manually: `pi install npm:<pkg>` for each sibling |
-| `web_search` or `web_fetch` errors | Active provider's API key not configured | Run `/web-search-config` or set the matching env var (e.g. `BRAVE_SEARCH_API_KEY`, `EXA_API_KEY`) |
+| `web_search` or `fetch_content` errors | Search/content provider unavailable or not configured | Check `~/.pi/web-search.json`, try `/websearch`, or set the matching env var (for example `EXA_API_KEY`, `PERPLEXITY_API_KEY`, `GEMINI_API_KEY`) |
 | `advisor` tool not available after upgrade | Advisor model selection lost | Run `/advisor` to re-select a model |
 | Skills hang or serialize agent calls | Agent concurrency too low | Open `/agents`, raise `Settings → Max concurrency` |
 

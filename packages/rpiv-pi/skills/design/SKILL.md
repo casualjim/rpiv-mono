@@ -62,7 +62,7 @@ When this command is invoked:
 
 This is NOT a discovery sweep. Focus on DEPTH (how things work, what patterns to follow) not BREADTH (where things are).
 
-1. **Spawn parallel research agents** using the Agent tool:
+1. **Spawn parallel research agents** using the subagent tool:
 
    - Use **codebase-pattern-finder** to find existing implementations to model after — the primary template for code shape, using codebase-memory search plus exact snippet retrieval
    - Use **codebase-analyzer** to understand HOW integration points work in detail through graph search, trace-path, and focused source reads

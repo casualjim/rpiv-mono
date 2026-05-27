@@ -73,12 +73,11 @@ Goal: ground the upcoming interview in concrete codebase evidence, with the prob
 
 1. **Pick the agent set.** Dispatch `codebase-locator`, `codebase-analyzer`, or both — nothing else. Cap: 2 agents per Step 3 invocation.
 
-2. **Spawn the chosen agent(s) in parallel using the Agent tool.** Draft each prompt yourself from the developer's stated intent — keep the slice narrow (one component, one seam) and avoid breadth phrasing like "everything related to X". Shape per call:
+2. **Spawn the chosen agent(s) in parallel using the subagent tool.** Draft each prompt yourself from the developer's stated intent — keep the slice narrow (one component, one seam) and avoid breadth phrasing like "everything related to X". Shape per call:
    ```
-   Agent({
-     subagent_type: "codebase-locator",   // or "codebase-analyzer"
-     description: "<3-5 word task>",
-     prompt: "<your narrow-slice prompt, scoped to stated intent>"
+   subagent({
+     agent: "codebase-locator",   // or "codebase-analyzer"
+     task: "<your narrow-slice prompt, scoped to stated intent>"
    })
    ```
    The agent description on each subagent is the contract for what it expects in the prompt body.

@@ -14,11 +14,10 @@
  * unwritable → empty result), idempotent, and have no plugin API
  * dependency.
  *
- * Background: 0.13.x → 1.0.0 upgraders may have both nicobailon's
- * pi-subagents and @tintinweb/pi-subagents in settings.json simultaneously,
- * which makes Pi reject boot with duplicate-tool registration when both
- * load. The prune is the upgrade's must-do mutation, but it must not run
- * before the user has consented to /rpiv-setup mutating settings.json.
+ * Background: users migrating back to nicobailon's pi-subagents may have
+ * stale @tintinweb/pi-subagents entries in settings.json. The prune removes
+ * the superseded package after the user explicitly confirms the /rpiv-setup
+ * mutation.
  */
 
 import { writeFileSync } from "node:fs";

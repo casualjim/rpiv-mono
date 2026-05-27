@@ -47,10 +47,9 @@ The final artifact feeds design or blueprint.
 
 3. **Dispatch the scope-tracer agent** to formulate trace-quality research questions for the user's topic:
    ```
-   Agent({
-     subagent_type: "scope-tracer",
-     description: "trace scope",
-     prompt: "$ARGUMENTS"
+   subagent({
+     agent: "scope-tracer",
+     task: "$ARGUMENTS"
    })
    ```
    The agent reads any mentioned files, uses the codebase-memory discovery ladder to map structural anchors, reads 5-10 key files/snippets for depth, then emits a Discovery Summary + 5-10 dense numbered questions inline in its final message. Nothing is written to disk.
@@ -73,7 +72,7 @@ The final artifact feeds design or blueprint.
 
 ### Step 2: Dispatch Analysis Agents
 
-Spawn analysis agents using the Agent tool. All agents run in parallel.
+Spawn analysis agents using the subagent tool. All agents run in parallel.
 
 **Default agent**: `codebase-analyzer` for all codebase questions. This agent uses codebase-memory graph search, code search, trace-path, snippet retrieval, and exact follow-up reads to analyze integration points.
 
@@ -109,7 +108,7 @@ For each question, provide your analysis with exact file:line references. Note c
 
 **Precedent sweep (git-gated):**
 
-When `commit` is available (not `no-commit`), spawn one `precedent-locator` agent alongside the question agents with prompt: "Find similar past changes involving {list key files from Discovery Summary}. Search git log for commits that touched these files, similar commit messages, and follow-up fixes. Research topic: {original query}."
+When `commit` is available (not `no-commit`), spawn one `precedent-locator` agent alongside the question agents with task: "Find similar past changes involving {list key files from Discovery Summary}. Search git log for commits that touched these files, similar commit messages, and follow-up fixes. Research topic: {original query}."
 
 Findings go into Precedents & Lessons. Otherwise skip and note "git history unavailable" there.
 

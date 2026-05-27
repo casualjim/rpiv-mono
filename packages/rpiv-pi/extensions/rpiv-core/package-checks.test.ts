@@ -51,6 +51,12 @@ describe("findMissingSiblings", () => {
 		expect(missing.find((s) => s.pkg.endsWith("/rpiv-args"))).toBeDefined();
 	});
 
+	it("pi-web-access local file install path counts as installed", () => {
+		writeSettings({ packages: ["/Users/ivan/github/nicobailon/pi-web-access"] });
+		const missing = findMissingSiblings();
+		expect(missing.find((s) => s.pkg === "npm:pi-web-access")).toBeUndefined();
+	});
+
 	it("returns [] when all 7 siblings are installed", () => {
 		writeSettings({
 			packages: SIBLINGS.map((s) => s.pkg.replace(/^npm:/, "")),

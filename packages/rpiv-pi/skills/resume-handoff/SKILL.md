@@ -58,7 +58,7 @@ When this command is invoked:
      - Other notes
 
 2. **Spawn focused research agents**:
-   After reading all critical handoff/plan/research documents directly, spawn the agents below in parallel using the Agent tool. Wait for ALL agents to complete before proceeding.
+   After reading all critical handoff/plan/research documents directly, spawn the agents below in parallel using the subagent tool. Wait for ALL agents to complete before proceeding.
 
    ```
    Task 1 - Gather artifact context:

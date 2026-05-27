@@ -204,18 +204,16 @@ Reuse the exact `file_path` string passed to `Write` at Step 3 — the runtime a
 Send both Agent calls in a single assistant message so they run in parallel:
 
 ```
-Agent({
-  subagent_type: "artifact-code-reviewer",
-  description: "post-finalization plan code review",
-  prompt: `Plan artifact: {Step-3 Write file_path, ls-verified}
+subagent({
+  agent: "artifact-code-reviewer",
+  task: `Plan artifact: {Step-3 Write file_path, ls-verified}
 
 Review the finalized plan against the live codebase at HEAD. Walk every Phase code fence, audit against code-quality / codebase-fit / actionability, emit one severity-tagged row per finding.`
 })
 
-Agent({
-  subagent_type: "artifact-coverage-reviewer",
-  description: "post-finalization plan coverage review",
-  prompt: `Plan artifact: {Step-3 Write file_path, ls-verified}
+subagent({
+  agent: "artifact-coverage-reviewer",
+  task: `Plan artifact: {Step-3 Write file_path, ls-verified}
 
 Review the finalized plan's verification-intent coverage. Walk every ## Verification Notes and ## Precedents & Lessons entry; for each, verify it lands in either a phase's ### Success Criteria: bullet or as a visible code mirror. Emit one severity-tagged row per uncovered entry.`
 })

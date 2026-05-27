@@ -2,7 +2,7 @@
 name: annotate-guidance
 description: Generate architecture.md guidance files under .rpiv/guidance/ that document a project's architecture and patterns for AI assistants, written to a shadow tree alongside the source. Use when the user wants to onboard Claude, Cursor, or an AI agent to a codebase via the guidance system, document architecture, or asks to "annotate guidance". Prefer this over annotate-inline when the project uses the .rpiv/guidance/ shadow tree instead of inline CLAUDE.md files.
 argument-hint: [target-directory]
-allowed-tools: Agent, Read, Write, Glob, Grep
+allowed-tools: subagent, Read, Write, Glob, Grep, codebase_memory_list_projects, codebase_memory_manage_adr
 ---
 
 # Annotate Guidance
@@ -22,15 +22,15 @@ You are tasked with generating architecture guidance files for a brownfield proj
    - This ensures you have full context before decomposing the work
 
 2. **Pass 1 — Map the project (parallel agents):**
-   - Spawn the following agents in parallel using the Agent tool:
+   - Spawn the following agents in parallel using the subagent tool:
 
    **Agent A — Project tree mapping:**
-   - subagent_type: `codebase-locator`
-   - Prompt: "Map the full project tree structure for {target directory}. List all directories and their contents, respecting .gitignore. Focus on source code directories, configuration files, and build artifacts. Return a complete tree view."
+   - agent: `codebase-locator`
+   - Task: "Map the full project tree structure for {target directory}. List all directories and their contents, respecting .gitignore. Focus on source code directories, configuration files, and build artifacts. Return a complete tree view."
 
    **Agent B — Architecture and conventions:**
-   - subagent_type: `codebase-locator`
-   - Prompt: "Identify the architectural layout of {target directory} from project shape, manifest files, and structural codebase-memory discovery — NO deep implementation analysis. Detect: (1) Architecture pattern inferred from folder shape — clean-arch via Domain/Application/Infrastructure dirs; MVC via Controllers/Models/Views; monorepo via packages/* + workspaces; microservices via services/* with individual manifests; hexagonal via ports/adapters. (2) Main layers/modules — top-level source directories + their names. (3) Frameworks and languages from manifest files (package.json dependencies, *.csproj TargetFramework, pyproject.toml, go.mod, Cargo.toml) and file extensions. (4) Build system from build-config filenames (vite/webpack/tsup/esbuild configs, Makefile, nx.json, turbo.json, dotnet .sln). For each main layer/module, check sub-directory composition. If sub-directories with distinct names/roles exist, flag each as a guidance target candidate with: (a) path, (b) role inferred from folder name (controllers/, services/, entities/, components/, stores/, etc.), (c) rough file/structure density, (d) how its sub-directory composition differs from sibling layers. Prefer codebase-memory architecture/search results and exact follow-up reads over raw tool sweeps. Pass 2 runs codebase-analyzer + codebase-pattern-finder per target folder for deep analysis."
+   - agent: `codebase-locator`
+   - Task: "Identify the architectural layout of {target directory} from project shape, manifest files, and structural codebase-memory discovery — NO deep implementation analysis. Detect: (1) Architecture pattern inferred from folder shape — clean-arch via Domain/Application/Infrastructure dirs; MVC via Controllers/Models/Views; monorepo via packages/* + workspaces; microservices via services/* with individual manifests; hexagonal via ports/adapters. (2) Main layers/modules — top-level source directories + their names. (3) Frameworks and languages from manifest files (package.json dependencies, *.csproj TargetFramework, pyproject.toml, go.mod, Cargo.toml) and file extensions. (4) Build system from build-config filenames (vite/webpack/tsup/esbuild configs, Makefile, nx.json, turbo.json, dotnet .sln). For each main layer/module, check sub-directory composition. If sub-directories with distinct names/roles exist, flag each as a guidance target candidate with: (a) path, (b) role inferred from folder name (controllers/, services/, entities/, components/, stores/, etc.), (c) rough file/structure density, (d) how its sub-directory composition differs from sibling layers. Prefer codebase-memory architecture/search results and exact follow-up reads over raw tool sweeps. Pass 2 runs codebase-analyzer + codebase-pattern-finder per target folder for deep analysis."
 
    - While agents run, read .gitignore yourself to understand exclusion rules
 
@@ -75,19 +75,19 @@ You are tasked with generating architecture guidance files for a brownfield proj
    - Adjust the target list based on user feedback
 
 4. **Pass 2 — Analyze each layer (parallel analyzer agents):**
-   - For each confirmed target folder, spawn agents in parallel using the Agent tool:
+   - For each confirmed target folder, spawn agents in parallel using the subagent tool:
 
    **For each target folder, spawn TWO agents:**
 
    **Analyzer agent:**
-   - subagent_type: `codebase-analyzer`
-   - Prompt: "Analyze {folder path} in detail. Determine: 1) What is this layer's responsibility? 2) What are its dependencies (what does it import/use)? 3) Who consumes it (what imports/uses it)? 4) What are the key architectural boundaries and constraints? 5) What is the module structure — list DIRECTORIES with their roles, base types, and naming conventions. Use architectural annotations (e.g., 'one repo per entity', 'one controller per resource') instead of listing individual filenames. The structure should remain valid when non-architectural files are added. 6) What naming conventions are used (prefixes, suffixes, base classes)?"
+   - agent: `codebase-analyzer`
+   - Task: "Analyze {folder path} in detail. Determine: 1) What is this layer's responsibility? 2) What are its dependencies (what does it import/use)? 3) Who consumes it (what imports/uses it)? 4) What are the key architectural boundaries and constraints? 5) What is the module structure — list DIRECTORIES with their roles, base types, and naming conventions. Use architectural annotations (e.g., 'one repo per entity', 'one controller per resource') instead of listing individual filenames. The structure should remain valid when non-architectural files are added. 6) What naming conventions are used (prefixes, suffixes, base classes)?"
 
    **Pattern finder agent:**
-   - subagent_type: `codebase-pattern-finder`
-   - Prompt: "Find all distinct code patterns used in {folder path}. For each pattern found: 1) Name the pattern with a descriptive heading (e.g., 'Repository Boundary (CRITICAL: Plain Types, NOT Result<T>)'). 2) Provide an IDIOMATIC code example — a generalized, representative version that shows the pattern's essential shape (constructor, key method signatures, return types, error handling). Do NOT copy-paste a single file verbatim; instead synthesize the typical usage across the layer. 3) Add inline comments highlighting important conventions (e.g., '// DB int → boolean', '// throws on error — service wraps in Result'). 4) If the pattern involves a boundary between layers, show both sides. 5) Identify any repeatable workflows for adding new elements to this layer — backend entities (repositories, services, controllers) AND frontend elements (components, services, pages/routes, directives). For example: creating a new repository requires extending BaseRepository + registering in factory; adding a new Angular component requires extending BaseComponent + adding to routes + creating the template. Return these as step-by-step checklists. Return patterns with full code block examples."
+   - agent: `codebase-pattern-finder`
+   - Task: "Find all distinct code patterns used in {folder path}. For each pattern found: 1) Name the pattern with a descriptive heading (e.g., 'Repository Boundary (CRITICAL: Plain Types, NOT Result<T>)'). 2) Provide an IDIOMATIC code example — a generalized, representative version that shows the pattern's essential shape (constructor, key method signatures, return types, error handling). Do NOT copy-paste a single file verbatim; instead synthesize the typical usage across the layer. 3) Add inline comments highlighting important conventions (e.g., '// DB int → boolean', '// throws on error — service wraps in Result'). 4) If the pattern involves a boundary between layers, show both sides. 5) Identify any repeatable workflows for adding new elements to this layer — backend entities (repositories, services, controllers) AND frontend elements (components, services, pages/routes, directives). For example: creating a new repository requires extending BaseRepository + registering in factory; adding a new Angular component requires extending BaseComponent + adding to routes + creating the template. Return these as step-by-step checklists. Return patterns with full code block examples."
 
-   - Emit 1 analyzer + 1 pattern finder per folder as separate `Agent(...)` calls in the same tool-use batch
+   - Emit 1 analyzer + 1 pattern finder per folder as separate `subagent(...)` calls in the same tool-use batch
    - For the root architecture.md, use findings from ALL folders to create the overview
 
 5. **Wait for Pass 2 and synthesize:**
@@ -220,7 +220,63 @@ You are tasked with generating architecture guidance files for a brownfield proj
      Please review the files and let me know if you'd like any adjustments.
      ```
 
-10. **Handle Follow-ups:**
+10. **Promote Durable Decisions to ADR:**
+    After guidance files are written, inspect the synthesized guidance content for project-wide architectural decisions that should be promoted into codebase-memory's ADR.
+
+    **Resolve ADR project:**
+    - Use `codebase_memory_list_projects`.
+    - Match the current target directory/repository name to an indexed project.
+    - If there is no unique match, ask the developer to choose from likely matches. If no codebase-memory project exists, skip ADR promotion and report that guidance was still written.
+
+    **Candidate filter:**
+    A guidance finding is an ADR candidate only when it is:
+    - cross-cutting across multiple folders/modules
+    - durable for future work, not temporary migration state
+    - normative (`prefer`, `must`, `never`, `canonical`, `boundary`, `owning layer`)
+    - architectural rather than local workflow/naming trivia
+    - costly to forget in future design work
+
+    Do not promote folder-local rules, file naming conventions, tactical helper usage, current implementation details, or temporary migration notes.
+
+    **Classify candidates into ADR sections:**
+    - `PURPOSE` — project/product intent that constrains architecture
+    - `STACK` — durable technology/tooling choices
+    - `ARCHITECTURE` — system shape, ownership, dependency boundaries
+    - `PATTERNS` — canonical implementation patterns used across the project
+    - `TRADEOFFS` — chosen tradeoffs and rejected alternatives
+    - `PHILOSOPHY` — stable engineering principles
+
+    **Read existing ADR:**
+    - Call `codebase_memory_manage_adr({ project, mode: "get" })`.
+    - If no ADR exists, create a new ADR with the six canonical sections.
+    - If an ADR exists, preserve all existing content unless the developer explicitly approves a replacement.
+
+    **Developer confirmation:**
+    Present a compact table of proposed promotions:
+
+    | Section | Decision | Evidence | Why durable |
+    |---|---|---|---|
+
+    Then ask whether to promote:
+    - Promote all recommended
+    - Choose individually
+    - Skip ADR promotion
+
+    If a proposed decision conflicts with existing ADR text, present the existing text and proposed replacement separately and ask before changing it.
+
+    **Write ADR:**
+    - Merge approved decisions into the appropriate sections as concise bullets.
+    - Preserve canonical section order.
+    - Do not delete existing ADR text.
+    - Do not silently replace conflicting decisions.
+    - Write the full merged ADR with `codebase_memory_manage_adr({ project, mode: "update", content })`.
+
+    Report:
+    - guidance files written
+    - ADR promotions written/skipped
+    - ADR project used
+
+11. **Handle Follow-ups:**
     - **Edit in-place.** If the user requests changes to specific files, edit them directly using the Edit tool — annotation files are pure markdown, no frontmatter to bump.
     - **Re-dispatch narrowly.** If the user wants additional folders annotated, run a targeted Pass 2 (analyzer + pattern finder) for those folders, then write.
     - **Removals.** If the user wants a file removed, note that they can delete it themselves — annotate does not delete.
@@ -287,7 +343,7 @@ See the following for well-formed subfolder architecture.md examples:
 - Folder is a simple grouping without unique constraints
 
 ## Important notes:
-- Parallel Agent dispatch — every `Agent(...)` call in the same assistant message (multiple tool_use blocks in one response), never one per turn. Call shape: `Agent({ subagent_type: "<agent-name>", description: "<3-5 word task label>", prompt: "<task>" })`.
+- Parallel subagent dispatch — every `subagent(...)` call in the same assistant message (multiple tool_use blocks in one response), never one per turn. Call shape: `subagent({ agent: "<agent-name>", task: "<task>" })`.
 - **File reading**: Always read mentioned files FULLY (no limit/offset) before invoking skills
 - **Critical ordering**: Follow the numbered steps exactly
   - ALWAYS read mentioned files first before invoking skills (step 1)

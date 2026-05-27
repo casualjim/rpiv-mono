@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { LEGACY_SIBLINGS, SIBLINGS } from "./siblings.js";
 
 describe("SIBLINGS registry", () => {
-	it("contains 8 entries (pi-subagents at SIBLINGS[0] — tintinweb fork is the dispatch runtime)", () => {
+	it("contains 8 entries (pi-subagents at SIBLINGS[0])", () => {
 		expect(SIBLINGS).toHaveLength(8);
 	});
 
@@ -10,16 +10,20 @@ describe("SIBLINGS registry", () => {
 		expect(SIBLINGS.find((s) => s.pkg === "npm:@juicesharp/rpiv-workflow")).toBeDefined();
 	});
 
-	it("lists @tintinweb/pi-subagents at SIBLINGS[0]", () => {
-		expect(SIBLINGS[0]?.pkg).toBe("npm:@tintinweb/pi-subagents");
+	it("lists pi-subagents at SIBLINGS[0]", () => {
+		expect(SIBLINGS[0]?.pkg).toBe("npm:pi-subagents");
 	});
 
-	it("does NOT list nicobailon's unscoped pi-subagents (superseded in 0.14.0)", () => {
-		expect(SIBLINGS.find((s) => s.pkg === "npm:pi-subagents")).toBeUndefined();
+	it("does NOT list @tintinweb/pi-subagents as an active sibling", () => {
+		expect(SIBLINGS.find((s) => s.pkg === "npm:@tintinweb/pi-subagents")).toBeUndefined();
 	});
 
 	it("does NOT list rpiv-btw (standalone-only — rpiv-pi has no runtime dependency on it)", () => {
 		expect(SIBLINGS.find((s) => s.pkg === "npm:@juicesharp/rpiv-btw")).toBeUndefined();
+	});
+
+	it("does NOT list rpiv-web-tools as an active sibling", () => {
+		expect(SIBLINGS.find((s) => s.pkg === "npm:@juicesharp/rpiv-web-tools")).toBeUndefined();
 	});
 
 	for (const s of SIBLINGS) {
@@ -53,20 +57,37 @@ describe("SIBLINGS registry", () => {
 });
 
 describe("LEGACY_SIBLINGS registry", () => {
-	it("lists nicobailon's pi-subagents for pruning (superseded by @tintinweb/pi-subagents in 0.14.0)", () => {
-		const entry = LEGACY_SIBLINGS.find((l) => l.label === "pi-subagents");
+	it("lists @tintinweb/pi-subagents for pruning", () => {
+		const entry = LEGACY_SIBLINGS.find((l) => l.label === "@tintinweb/pi-subagents");
 		expect(entry).toBeDefined();
-		expect(entry?.matches.test("npm:pi-subagents")).toBe(true);
-		expect(entry?.matches.test("pi-subagents")).toBe(true);
+		expect(entry?.matches.test("npm:@tintinweb/pi-subagents")).toBe(true);
+		expect(entry?.matches.test("@tintinweb/pi-subagents")).toBe(true);
 	});
 
-	it("pi-subagents legacy match does NOT catch @tintinweb/pi-subagents (active sibling)", () => {
-		const piSubagents = LEGACY_SIBLINGS.find((l) => l.label === "pi-subagents");
-		expect(piSubagents?.matches.test("@tintinweb/pi-subagents")).toBe(false);
+	it("@tintinweb/pi-subagents legacy match does NOT catch pi-subagents (active sibling)", () => {
+		const tintinweb = LEGACY_SIBLINGS.find((l) => l.label === "@tintinweb/pi-subagents");
+		expect(tintinweb?.matches.test("pi-subagents")).toBe(false);
 	});
 
-	it("pi-subagents legacy match does NOT catch pi-subagents-legacy (word boundary)", () => {
-		const piSubagents = LEGACY_SIBLINGS.find((l) => l.label === "pi-subagents");
-		expect(piSubagents?.matches.test("pi-subagents-legacy")).toBe(false);
+	it("@tintinweb/pi-subagents legacy match does NOT catch @tintinweb/pi-subagents-legacy", () => {
+		const tintinweb = LEGACY_SIBLINGS.find((l) => l.label === "@tintinweb/pi-subagents");
+		expect(tintinweb?.matches.test("@tintinweb/pi-subagents-legacy")).toBe(false);
+	});
+
+	it("lists rpiv-web-tools for pruning", () => {
+		const entry = LEGACY_SIBLINGS.find((l) => l.label === "rpiv-web-tools");
+		expect(entry).toBeDefined();
+		expect(entry?.matches.test("npm:@juicesharp/rpiv-web-tools")).toBe(true);
+		expect(entry?.matches.test("/Users/dev/rpiv-mono/packages/rpiv-web-tools")).toBe(true);
+	});
+
+	it("rpiv-web-tools legacy match does NOT catch pi-web-access", () => {
+		const webTools = LEGACY_SIBLINGS.find((l) => l.label === "rpiv-web-tools");
+		expect(webTools?.matches.test("pi-web-access")).toBe(false);
+	});
+
+	it("rpiv-web-tools legacy match does NOT catch rpiv-web-tools-legacy", () => {
+		const webTools = LEGACY_SIBLINGS.find((l) => l.label === "rpiv-web-tools");
+		expect(webTools?.matches.test("rpiv-web-tools-legacy")).toBe(false);
 	});
 });

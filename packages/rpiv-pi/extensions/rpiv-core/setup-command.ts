@@ -1,8 +1,9 @@
 /**
  * /rpiv-setup — installs any SIBLINGS not present in the active Pi settings file
- * and prunes deprecated entries (e.g. the unscoped `npm:pi-subagents` from
- * the rpiv-pi 0.12.x → 0.14.0 line). Both mutations are previewed in the
- * confirmation dialog and only executed after the user agrees.
+ * and prunes deprecated entries (e.g. stale `@tintinweb/pi-subagents`
+ * registrations after migrating back to nicobailon's `pi-subagents`). Both
+ * mutations are previewed in the confirmation dialog and only executed after
+ * the user agrees.
  *
  * Serial `pi install <pkg>` loop via spawnPiInstall (Windows-safe).
  * Reports succeeded/failed split; prompts the user to restart Pi on success.

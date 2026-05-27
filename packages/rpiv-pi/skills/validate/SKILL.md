@@ -2,7 +2,7 @@
 name: validate
 description: Verify that an implementation plan was correctly executed by running each phase's success criteria against the working tree and producing a validation report. Use after the implement skill completes, when the user asks to "validate the plan", wants a post-implementation audit, or needs to confirm a feature is fully shipped per its plan.
 argument-hint: "[plan-path]"
-allowed-tools: Read, Bash(git *), Bash(make *), Glob, Grep, Agent
+allowed-tools: Read, Bash(git *), Bash(make *), Glob, Grep, subagent
 shell-timeout: 10
 ---
 
@@ -64,15 +64,13 @@ When invoked:
 
 6. **Spawn parallel research agents** to verify implementation:
 
-   Spawn the agents below in parallel using the Agent tool. Wait for ALL agents to complete before proceeding.
+   Spawn the agents below in parallel using the subagent tool. Wait for ALL agents to complete before proceeding.
+   - **general-purpose** agent — Verify implementation details match plan specifications (analyzer role)
+   - **general-purpose** agent — Verify implementation follows established codebase patterns (pattern-finder role)
 
-   **Analyzer agent:**
-   - subagent_type: `codebase-analyzer`
-   - Prompt: "Analyze {component} and verify it implements {plan requirement} correctly."
-
-   **Pattern finder agent:**
-   - subagent_type: `codebase-pattern-finder`
-   - Prompt: "Find patterns similar to {new code} and check if conventions are followed."
+   Example agent prompts:
+   - "Analyze {component} and verify it implements {plan requirement} correctly"
+   - "Find patterns similar to {new code} and check if conventions are followed"
 
 ### Step 2: Systematic Validation
 

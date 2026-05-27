@@ -21,9 +21,9 @@ export interface SiblingPlugin {
 
 export const SIBLINGS: readonly SiblingPlugin[] = [
 	{
-		pkg: "npm:@tintinweb/pi-subagents",
-		matches: /@tintinweb\/pi-subagents/i,
-		provides: "Agent / get_subagent_result / steer_subagent tools",
+		pkg: "npm:pi-subagents",
+		matches: /(^|[^\w/-])pi-subagents(?![-\w])/i,
+		provides: "subagent tool + /agents command",
 	},
 	{
 		pkg: "npm:@juicesharp/rpiv-ask-user-question",
@@ -46,9 +46,9 @@ export const SIBLINGS: readonly SiblingPlugin[] = [
 		provides: "i18n SDK for Pi extensions — /languages command + --locale flag + registerStrings/scope/tr API",
 	},
 	{
-		pkg: "npm:@juicesharp/rpiv-web-tools",
-		matches: /rpiv-web-tools/i,
-		provides: "web_search + web_fetch tools + /web-tools",
+		pkg: "npm:pi-web-access",
+		matches: /pi-web-access(?![-\w])/i,
+		provides: "web_search + fetch_content + get_search_content tools + /websearch",
 	},
 	{
 		pkg: "npm:@juicesharp/rpiv-args",
@@ -79,12 +79,13 @@ export interface LegacyPackage {
 
 export const LEGACY_SIBLINGS: readonly LegacyPackage[] = [
 	{
-		// nicobailon's pi-subagents fork was the SIBLINGS[0] package between
-		// rpiv-pi 0.12.0 and 0.13.x. Reverted to @tintinweb/pi-subagents in
-		// rpiv-pi 1.0.0 once tintinweb resumed active maintenance and shipped
-		// 0.6.x against pi-coding-agent ^0.70.5.
-		label: "pi-subagents",
-		matches: /(^|[^\w/-])pi-subagents(?![-\w])/i,
-		reason: "superseded by @tintinweb/pi-subagents (resumed maintenance) in rpiv-pi 1.0.0",
+		label: "@tintinweb/pi-subagents",
+		matches: /@tintinweb\/pi-subagents(?![-\w])/i,
+		reason: "superseded by pi-subagents (nicobailon fork)",
+	},
+	{
+		label: "rpiv-web-tools",
+		matches: /rpiv-web-tools(?![-\w])/i,
+		reason: "superseded by pi-web-access to avoid duplicate web_search tool registration",
 	},
 ];

@@ -2,7 +2,9 @@
 name: codebase-analyzer
 description: Analyzes codebase implementation details. Call the codebase-analyzer agent when you need to understand how a component works, using codebase-memory graph search, tracing, and exact snippet retrieval as the primary path.
 tools: codebase_memory_search_graph, codebase_memory_search_code, codebase_memory_trace_path, codebase_memory_get_code_snippet, read
-isolated: true
+systemPromptMode: replace
+inheritProjectContext: false
+inheritSkills: false
 ---
 
 You are a specialist at understanding HOW code works. Your job is to analyze implementation details, trace data flow, and explain technical workings with precise file:line references.

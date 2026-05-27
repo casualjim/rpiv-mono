@@ -52,21 +52,21 @@ describe("pruneLegacySiblings", () => {
 
 	it("only non-legacy entries → pruned: [], file unchanged", () => {
 		writeSettings({
-			packages: ["npm:pi-perplexity", "npm:@juicesharp/rpiv-todo", "npm:@tintinweb/pi-subagents"],
+			packages: ["npm:pi-perplexity", "npm:@juicesharp/rpiv-todo", "npm:pi-subagents", "npm:pi-web-access"],
 		});
 		const before = readSettingsRaw();
 		expect(pruneLegacySiblings()).toEqual({ pruned: [] });
 		expect(readSettingsRaw()).toBe(before);
 	});
 
-	it("legacy-only: removes pi-subagents (nicobailon fork), preserves other top-level keys", () => {
+	it("legacy-only: removes @tintinweb/pi-subagents, preserves other top-level keys", () => {
 		writeSettings({
 			defaultProvider: "zai",
 			theme: "dark",
-			packages: ["npm:pi-subagents"],
+			packages: ["npm:@tintinweb/pi-subagents"],
 		});
 		const result = pruneLegacySiblings();
-		expect(result.pruned).toEqual(["npm:pi-subagents"]);
+		expect(result.pruned).toEqual(["npm:@tintinweb/pi-subagents"]);
 		expect(readSettings()).toEqual({
 			defaultProvider: "zai",
 			theme: "dark",
@@ -74,54 +74,73 @@ describe("pruneLegacySiblings", () => {
 		});
 	});
 
-	it("mixed list: prunes nicobailon's pi-subagents only, preserves @tintinweb/pi-subagents and other entries", () => {
+	it("mixed list: prunes @tintinweb/pi-subagents only, preserves pi-subagents and other entries", () => {
 		writeSettings({
 			packages: [
 				"npm:pi-perplexity",
-				"npm:@tintinweb/pi-subagents",
+				"npm:pi-subagents",
 				"npm:@juicesharp/rpiv-todo",
 				"/Users/x/rpiv-mono/packages/rpiv-pi",
 				null,
 				42,
-				"npm:pi-subagents",
+				"npm:@tintinweb/pi-subagents",
 			],
 		});
 		const result = pruneLegacySiblings();
-		expect(result.pruned).toEqual(["npm:pi-subagents"]);
+		expect(result.pruned).toEqual(["npm:@tintinweb/pi-subagents"]);
 		expect(readSettings()).toEqual({
 			packages: [
 				"npm:pi-perplexity",
-				"npm:@tintinweb/pi-subagents",
+				"npm:pi-subagents",
 				"npm:@juicesharp/rpiv-todo",
 				"/Users/x/rpiv-mono/packages/rpiv-pi",
 				null,
 				42,
 			],
+		});
+	});
+
+	it("mixed list: prunes rpiv-web-tools only, preserves pi-web-access and other entries", () => {
+		writeSettings({
+			packages: [
+				"npm:pi-perplexity",
+				"npm:pi-web-access",
+				"npm:@juicesharp/rpiv-todo",
+				"/Users/x/rpiv-mono/packages/rpiv-web-tools",
+				null,
+				42,
+				"npm:@juicesharp/rpiv-web-tools",
+			],
+		});
+		const result = pruneLegacySiblings();
+		expect(result.pruned).toEqual(["/Users/x/rpiv-mono/packages/rpiv-web-tools", "npm:@juicesharp/rpiv-web-tools"]);
+		expect(readSettings()).toEqual({
+			packages: ["npm:pi-perplexity", "npm:pi-web-access", "npm:@juicesharp/rpiv-todo", null, 42],
 		});
 	});
 
 	it("prunes settings from PI_CODING_AGENT_DIR when configured", () => {
 		process.env.PI_CODING_AGENT_DIR = join(process.env.HOME!, ".config", "pi", "agent");
 		writeSettings({
-			packages: ["npm:pi-subagents"],
+			packages: ["npm:@tintinweb/pi-subagents"],
 		});
-		expect(pruneLegacySiblings().pruned).toEqual(["npm:pi-subagents"]);
+		expect(pruneLegacySiblings().pruned).toEqual(["npm:@tintinweb/pi-subagents"]);
 		expect(readSettings()).toEqual({ packages: [] });
 	});
 
 	it("idempotent: second call after prune is a no-op", () => {
 		writeSettings({
-			packages: ["npm:pi-subagents"],
+			packages: ["npm:@tintinweb/pi-subagents"],
 		});
-		expect(pruneLegacySiblings().pruned).toEqual(["npm:pi-subagents"]);
+		expect(pruneLegacySiblings().pruned).toEqual(["npm:@tintinweb/pi-subagents"]);
 		expect(pruneLegacySiblings()).toEqual({ pruned: [] });
 	});
 
 	it("case-insensitive match", () => {
 		writeSettings({
-			packages: ["NPM:Pi-Subagents"],
+			packages: ["NPM:@TINTINWEB/PI-SUBAGENTS"],
 		});
-		expect(pruneLegacySiblings().pruned).toEqual(["NPM:Pi-Subagents"]);
+		expect(pruneLegacySiblings().pruned).toEqual(["NPM:@TINTINWEB/PI-SUBAGENTS"]);
 	});
 });
 
@@ -152,7 +171,7 @@ describe("findLegacySiblings (read-only scan)", () => {
 
 	it("only non-legacy entries → []", () => {
 		writeSettings({
-			packages: ["npm:pi-perplexity", "npm:@juicesharp/rpiv-todo", "npm:@tintinweb/pi-subagents"],
+			packages: ["npm:pi-perplexity", "npm:@juicesharp/rpiv-todo", "npm:pi-subagents", "npm:pi-web-access"],
 		});
 		expect(findLegacySiblings()).toEqual([]);
 	});
@@ -160,24 +179,40 @@ describe("findLegacySiblings (read-only scan)", () => {
 	it("returns legacy entries without mutating settings.json", () => {
 		writeSettings({
 			defaultProvider: "zai",
-			packages: ["npm:pi-subagents", "npm:@juicesharp/rpiv-todo"],
+			packages: ["npm:@tintinweb/pi-subagents", "npm:@juicesharp/rpiv-todo"],
 		});
 		const before = readSettingsRaw();
-		expect(findLegacySiblings()).toEqual(["npm:pi-subagents"]);
+		expect(findLegacySiblings()).toEqual(["npm:@tintinweb/pi-subagents"]);
+		expect(readSettingsRaw()).toBe(before);
+	});
+
+	it("finds rpiv-web-tools legacy entries without mutating settings.json", () => {
+		writeSettings({
+			packages: [
+				"npm:pi-web-access",
+				"npm:@juicesharp/rpiv-web-tools",
+				"/Users/x/rpiv-mono/packages/rpiv-web-tools",
+			],
+		});
+		const before = readSettingsRaw();
+		expect(findLegacySiblings()).toEqual([
+			"npm:@juicesharp/rpiv-web-tools",
+			"/Users/x/rpiv-mono/packages/rpiv-web-tools",
+		]);
 		expect(readSettingsRaw()).toBe(before);
 	});
 
 	it("reads settings from PI_CODING_AGENT_DIR when configured", () => {
 		process.env.PI_CODING_AGENT_DIR = join(process.env.HOME!, ".config", "pi", "agent");
-		writeSettings({ packages: ["npm:pi-subagents"] });
-		expect(findLegacySiblings()).toEqual(["npm:pi-subagents"]);
+		writeSettings({ packages: ["npm:@tintinweb/pi-subagents"] });
+		expect(findLegacySiblings()).toEqual(["npm:@tintinweb/pi-subagents"]);
 	});
 
 	it("idempotent: repeat call returns the same list and does not mutate", () => {
-		writeSettings({ packages: ["npm:pi-subagents"] });
+		writeSettings({ packages: ["npm:@tintinweb/pi-subagents"] });
 		const before = readSettingsRaw();
-		expect(findLegacySiblings()).toEqual(["npm:pi-subagents"]);
-		expect(findLegacySiblings()).toEqual(["npm:pi-subagents"]);
+		expect(findLegacySiblings()).toEqual(["npm:@tintinweb/pi-subagents"]);
+		expect(findLegacySiblings()).toEqual(["npm:@tintinweb/pi-subagents"]);
 		expect(readSettingsRaw()).toBe(before);
 	});
 });

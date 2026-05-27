@@ -101,7 +101,7 @@ When this command is invoked:
 
 If the user's feedback requires understanding new code patterns or validating assumptions:
 
-1. **Spawn parallel agents for research** using the Agent tool:
+1. **Spawn parallel agents for research** using the subagent tool:
    **For code investigation:**
    - Use the **codebase-locator** agent to find relevant files through codebase-memory-first structural discovery
    - Use the **codebase-analyzer** agent to understand implementation details through graph search, trace-path, and focused source reads
@@ -254,7 +254,7 @@ When updating success criteria, always maintain the two-category structure:
 When spawning research agents:
 
 1. **Only spawn if truly needed** - don't research for simple changes
-2. **Parallel dispatch** — every `Agent(...)` call in the same assistant message (multiple tool_use blocks in one response), never one per turn. Call shape: `Agent({ subagent_type: "<agent-name>", description: "<3-5 word task label>", prompt: "<task>" })`.
+2. **Parallel dispatch** — every `subagent(...)` call in the same assistant message (multiple tool_use blocks in one response), never one per turn. Call shape: `subagent({ agent: "<agent-name>", task: "<task>" })`.
 3. **Each agent should be focused** on a specific area
 4. **Provide detailed instructions** including:
    - Exactly what to search for
