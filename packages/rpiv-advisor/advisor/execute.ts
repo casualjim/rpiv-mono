@@ -11,12 +11,10 @@ import { completeSimple, type Message, type ThinkingLevel } from "@earendil-work
 import {
 	type AgentToolResult,
 	type AgentToolUpdateCallback,
-	buildSessionContext,
-	convertToLlm,
 	type ExtensionAPI,
 	type ExtensionContext,
 } from "@earendil-works/pi-coding-agent";
-import { ensureUserTailForAdvisor, stripInflightAdvisorCall } from "./context.js";
+import { buildAdvisorMessages, ensureUserTailForAdvisor, stripInflightAdvisorCall } from "./context.js";
 import { getInventoryMessage } from "./inventory.js";
 import {
 	ERR_ABORTED_DETAIL,
@@ -98,16 +96,15 @@ export async function executeAdvisor(
 	}
 
 	// Live-read every call — advisor runs mid-turn so any message_end snapshot
-	// is always one turn stale. buildSessionContext() preserves Pi's resolved
-	// LLM context, including compaction summaries and branch summaries, instead
-	// of replaying raw pre-compaction branch messages. convertToLlm is
-	// pass-through for user/assistant/toolResult (messages.js:111-114), so
-	// element refs are stable across calls via the session store.
-	const { messages: sessionMessages } = buildSessionContext(
-		ctx.sessionManager.getEntries(),
-		ctx.sessionManager.getLeafId(),
+	// is always one turn stale. Scope context to the current leaf and, when the
+	// session has compacted, start at the latest compaction entry so the advisor
+	// sees the current resolved context instead of replaying pre-compaction tail
+	// messages that Pi may have kept for continuity. convertToLlm is pass-through
+	// for user/assistant/toolResult (messages.js:111-114), so element refs stay
+	// stable across calls via the session store.
+	const branchMessages = ensureUserTailForAdvisor(
+		stripInflightAdvisorCall(buildAdvisorMessages(ctx.sessionManager.getEntries(), ctx.sessionManager.getLeafId())),
 	);
-	const branchMessages = ensureUserTailForAdvisor(stripInflightAdvisorCall(convertToLlm(sessionMessages)));
 	const inventoryMessage = getInventoryMessage(pi.getAllTools());
 	const messages: Message[] = inventoryMessage ? [inventoryMessage, ...branchMessages] : branchMessages;
 

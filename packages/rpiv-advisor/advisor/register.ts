@@ -18,8 +18,9 @@ const ADVISOR_DESCRIPTION =
 	"stronger judgment — a complex decision, an ambiguous failure, a problem " +
 	"you're circling without progress — escalate to the advisor model for " +
 	"guidance, then resume. Takes NO parameters — when you call advisor(), " +
-	"your entire conversation history is automatically forwarded. The advisor " +
-	"sees the task, every tool call you've made, every result you've seen.";
+	"your current resolved session context is automatically forwarded. The " +
+	"advisor sees the task, the active context after compaction, the tool " +
+	"calls you've made, and the results you've seen.";
 
 export const DEFAULT_PROMPT_SNIPPET =
 	"Escalate to a stronger reviewer model for guidance when stuck, before substantive work, or before declaring done";

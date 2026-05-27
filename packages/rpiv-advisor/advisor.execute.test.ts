@@ -40,16 +40,41 @@ function resp(input: { text?: string; stopReason?: "done" | "aborted" | "error" 
 
 beforeEach(() => {
 	vi.mocked(completeSimple).mockReset();
-	vi.mocked(buildSessionContext).mockImplementation(
-		(entries) =>
-			({
-				messages: ((entries ?? []) as { type?: string; message?: unknown }[])
-					.filter((e) => e?.type === "message")
-					.map((e) => (e as { message: unknown }).message),
-				thinkingLevel: "off",
-				model: null,
-			}) as ReturnType<typeof buildSessionContext>,
-	);
+	vi.mocked(buildSessionContext).mockImplementation((entries) => {
+		const sessionEntries = (entries ?? []) as Array<{
+			type?: string;
+			message?: unknown;
+			summary?: string;
+			tokensBefore?: number;
+		}>;
+		let compactionIdx = -1;
+		for (let i = sessionEntries.length - 1; i >= 0; i--) {
+			if (sessionEntries[i]?.type === "compaction") {
+				compactionIdx = i;
+				break;
+			}
+		}
+		const messages =
+			compactionIdx >= 0
+				? [
+						{
+							role: "compactionSummary",
+							summary: sessionEntries[compactionIdx]?.summary ?? "",
+							tokensBefore: sessionEntries[compactionIdx]?.tokensBefore ?? 0,
+							timestamp: Date.now(),
+						},
+						...sessionEntries
+							.slice(compactionIdx + 1)
+							.filter((e) => e?.type === "message")
+							.map((e) => (e as { message: unknown }).message),
+					]
+				: sessionEntries.filter((e) => e?.type === "message").map((e) => (e as { message: unknown }).message);
+		return {
+			messages,
+			thinkingLevel: "off",
+			model: null,
+		} as ReturnType<typeof buildSessionContext>;
+	});
 });
 
 describe("executeAdvisor — 4 StopReason branches", () => {
@@ -66,30 +91,66 @@ describe("executeAdvisor — 4 StopReason branches", () => {
 		expect(r?.details).toMatchObject({ advisorModel: "a:m" });
 	});
 
-	it("uses compacted session context instead of raw branch messages", async () => {
+	it("uses only the latest compaction context instead of inherited pre-compaction history", async () => {
 		setAdvisorModel({ provider: "a", id: "m" } as never);
 		vi.mocked(completeSimple).mockResolvedValueOnce(resp({ text: "advice" }) as never);
-		vi.mocked(buildSessionContext).mockReturnValueOnce({
-			messages: [
-				{
-					role: "compactionSummary",
-					summary: "COMPACTED SUMMARY OF EARLIER WORK",
-					tokensBefore: 12345,
-					timestamp: Date.now(),
-				},
-				makeUserMessage("kept user message"),
-				makeAssistantMessage({ text: "post-compaction assistant" }),
-			],
-			thinkingLevel: "off",
-			model: null,
-		} as ReturnType<typeof buildSessionContext>);
+		const now = Date.now();
 		const { pi, captured } = createMockPi();
 		registerAdvisorTool(pi);
 		const ctx = createMockCtx({
-			branch: buildSessionEntries([
-				makeUserMessage("OLD RAW PRE-COMPACTION DETAIL"),
-				makeAssistantMessage({ text: "old raw assistant detail" }),
-			]),
+			branch: [
+				{
+					type: "message",
+					id: "u1",
+					parentId: null,
+					timestamp: new Date(now).toISOString(),
+					message: makeUserMessage("OLD RAW PRE-COMPACTION DETAIL"),
+				},
+				{
+					type: "message",
+					id: "a1",
+					parentId: "u1",
+					timestamp: new Date(now + 1).toISOString(),
+					message: makeAssistantMessage({ text: "old raw assistant detail" }),
+				},
+				{
+					type: "message",
+					id: "u2",
+					parentId: "a1",
+					timestamp: new Date(now + 2).toISOString(),
+					message: makeUserMessage("KEPT PRE-COMPACTION TAIL"),
+				},
+				{
+					type: "message",
+					id: "a2",
+					parentId: "u2",
+					timestamp: new Date(now + 3).toISOString(),
+					message: makeAssistantMessage({ text: "kept assistant tail" }),
+				},
+				{
+					type: "compaction",
+					id: "c1",
+					parentId: "a2",
+					timestamp: new Date(now + 4).toISOString(),
+					summary: "COMPACTED SUMMARY OF EARLIER WORK",
+					firstKeptEntryId: "u2",
+					tokensBefore: 12345,
+				},
+				{
+					type: "message",
+					id: "u3",
+					parentId: "c1",
+					timestamp: new Date(now + 5).toISOString(),
+					message: makeUserMessage("post-compaction user"),
+				},
+				{
+					type: "message",
+					id: "a3",
+					parentId: "u3",
+					timestamp: new Date(now + 6).toISOString(),
+					message: makeAssistantMessage({ text: "post-compaction assistant" }),
+				},
+			] as never,
 		});
 
 		await captured.tools.get("advisor")?.execute?.("tc", {}, undefined as never, undefined as never, ctx);
@@ -97,10 +158,12 @@ describe("executeAdvisor — 4 StopReason branches", () => {
 		const payload = vi.mocked(completeSimple).mock.calls[0]?.[1] as { messages?: unknown[] };
 		const serialized = JSON.stringify(payload.messages);
 		expect(serialized).toContain("COMPACTED SUMMARY OF EARLIER WORK");
-		expect(serialized).toContain("kept user message");
+		expect(serialized).toContain("post-compaction user");
 		expect(serialized).toContain("post-compaction assistant");
 		expect(serialized).not.toContain("OLD RAW PRE-COMPACTION DETAIL");
 		expect(serialized).not.toContain("old raw assistant detail");
+		expect(serialized).not.toContain("KEPT PRE-COMPACTION TAIL");
+		expect(serialized).not.toContain("kept assistant tail");
 	});
 
 	it("aborted stopReason returns cancel envelope", async () => {

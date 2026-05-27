@@ -8,7 +8,7 @@
   </a>
 </div>
 
-Let the model ask a stronger model for a second opinion before it acts. `rpiv-advisor` adds the `advisor` tool and `/advisor` slash command to [Pi Agent](https://github.com/badlogic/pi-mono) - the working model can hand the full conversation to a reviewer (e.g. Opus) and resume with its plan, correction, or stop signal.
+Let the model ask a stronger model for a second opinion before it acts. `rpiv-advisor` adds the `advisor` tool and `/advisor` slash command to [Pi Agent](https://github.com/badlogic/pi-mono) - the working model can hand the current resolved session context to a reviewer (e.g. Opus) and resume with its plan, correction, or stop signal.
 
 ![Advisor model selector](https://raw.githubusercontent.com/juicesharp/rpiv-mono/main/packages/rpiv-advisor/docs/advisor.jpg)
 
@@ -18,7 +18,7 @@ Let the model ask a stronger model for a second opinion before it acts. `rpiv-ad
 - **Persisted across sessions** - selection saved at `~/.config/rpiv-advisor/advisor.json` (chmod 0600).
 - **Off by default** - the `advisor` tool is excluded until you pick a model; choose "No advisor" to disable.
 - **Per-executor blocklist** - list executor models in `disabledForModels` (in `advisor.json`) to strip the `advisor` tool when those models drive the session. Entries can be plain strings (block at any effort) or `{ "model": "<provider:id>", "minEffort": "<level>" }` to block only when the executor's effort meets or exceeds the threshold. Available levels, lowest to highest: `minimal`, `low`, `medium`, `high`, `xhigh`.
-- **Zero-parameter handoff** - calling `advisor` forwards the full serialized conversation branch; no manual prompt needed.
+- **Zero-parameter handoff** - calling `advisor` forwards the current resolved session context, including the latest compaction summary when present; no manual prompt needed.
 
 ## Install
 
@@ -39,8 +39,8 @@ The `advisor` tool is registered at load but excluded from active tools by
 default; selecting a model via `/advisor` enables it. Choose "No advisor" to
 disable.
 
-`advisor` takes zero parameters - calling it forwards the full serialized
-conversation branch to the advisor model, which returns guidance (plan,
+`advisor` takes zero parameters - calling it forwards the current resolved
+session context to the advisor model, which returns guidance (plan,
 correction, or stop signal) that the executor consumes.
 
 ## Tool
@@ -53,7 +53,7 @@ correction, or stop signal) that the executor consumes.
 advisor() // zero parameters
 ```
 
-The full conversation branch is auto-serialized from `ctx.sessionManager` - the LLM does not (and cannot) pass it explicitly.
+The current resolved session context is auto-serialized from `ctx.sessionManager` - the LLM does not (and cannot) pass it explicitly.
 
 Returns:
 
