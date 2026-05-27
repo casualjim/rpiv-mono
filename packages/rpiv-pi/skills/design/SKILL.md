@@ -64,9 +64,9 @@ This is NOT a discovery sweep. Focus on DEPTH (how things work, what patterns to
 
 1. **Spawn parallel research agents** using the Agent tool:
 
-   - Use **codebase-pattern-finder** to find existing implementations to model after — the primary template for code shape
-   - Use **codebase-analyzer** to understand HOW integration points work in detail
-   - Use **integration-scanner** to map the wiring surface — inbound refs, outbound deps, config/DI/event registration
+   - Use **codebase-pattern-finder** to find existing implementations to model after — the primary template for code shape, using codebase-memory search plus exact snippet retrieval
+   - Use **codebase-analyzer** to understand HOW integration points work in detail through graph search, trace-path, and focused source reads
+   - Use **integration-scanner** to map the wiring surface — inbound refs, outbound deps, config/DI/event registration — through codebase-memory-first structural tracing
    - Use **precedent-locator** to find similar past changes in git history — what commits introduced comparable features, what broke, and what lessons apply to this design. Only when `commit` is available (not `no-commit`); otherwise skip and note "git history unavailable" in Verification Notes.
 
    **Novel work** (new libraries, first-time patterns, no existing codebase precedent):
@@ -78,7 +78,7 @@ This is NOT a discovery sweep. Focus on DEPTH (how things work, what patterns to
    - **codebase-analyzer**: "How does {integration point} work in detail"
    - **integration-scanner**: "What connects to {component} — inbound refs, outbound deps, config"
 
-   NOT: "Find all files related to X" — that's discovery's job, upstream of this skill.
+   NOT: "Find all files related to X" — that's discovery's job, upstream of this skill. Discovery-oriented agents are expected to use codebase-memory as their primary method, with exact reads only as follow-up grounding.
 
 2. **Read all key files identified by agents** into the main context — especially the pattern templates you'll model after.
 

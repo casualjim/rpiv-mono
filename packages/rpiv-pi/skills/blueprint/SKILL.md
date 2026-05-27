@@ -66,7 +66,7 @@ This is NOT a discovery sweep. Focus on DEPTH (how things work, what patterns to
 
 1. **Spawn parallel research agents** using the Agent tool:
 
-   - Use **codebase-pattern-finder** to find existing implementations to model after — the primary template for code shape
+   - Use **codebase-pattern-finder** to find existing implementations to model after — the primary template for code shape, using codebase-memory search plus exact snippet retrieval
 
    For integration wiring (inbound refs, outbound deps, config/DI/event registration), use the `## Integration Points` section already extracted from research in Step 1 when present; otherwise add **integration-scanner** to the parallel dispatch. For precedent context (similar past changes, blast radius, follow-up fixes, lessons), use the `## Precedents & Lessons` section already extracted from research in Step 1 when present; otherwise add **precedent-locator** when the topic touches risky surfaces (auth, migrations, schema changes, hot paths, perf-sensitive code). Do NOT dispatch either agent when its corresponding section is already in context.
 
@@ -77,7 +77,7 @@ This is NOT a discovery sweep. Focus on DEPTH (how things work, what patterns to
    - **codebase-pattern-finder**: "Find the implementation pattern I should model after for {feature type}"
    - **integration-scanner** (when dispatched): "For {topic}, map inbound refs, outbound deps, and config/DI/event registration for the area where the new feature would wire in. Single pass."
 
-   NOT: "Find all files related to X" — that's discovery's job, upstream of this skill.
+   NOT: "Find all files related to X" — that's discovery's job, upstream of this skill. Discovery-oriented agents are expected to use codebase-memory as their primary method. NOT: "Analyze {component} integration" — the integration surface is in research's `## Integration Points`; if a specific anchor needs deeper inspection, defer to the on-demand `codebase-analyzer` dispatch in Step 4 (correction path) or Step 6.1 (mid-generation gap).
 
 2. **Read all key files identified by agents** into the main context — especially the pattern templates you'll model after.
 

@@ -103,9 +103,9 @@ If the user's feedback requires understanding new code patterns or validating as
 
 1. **Spawn parallel agents for research** using the Agent tool:
    **For code investigation:**
-   - Use the **codebase-locator** agent to find relevant files
-   - Use the **codebase-analyzer** agent to understand implementation details
-   - Use the **codebase-pattern-finder** agent to find similar patterns
+   - Use the **codebase-locator** agent to find relevant files through codebase-memory-first structural discovery
+   - Use the **codebase-analyzer** agent to understand implementation details through graph search, trace-path, and focused source reads
+   - Use the **codebase-pattern-finder** agent to find similar patterns through codebase-memory search plus exact snippet retrieval
 
    **For historical context:**
    - Use the **artifacts-locator** agent to find related research or decisions in `.rpiv/artifacts/`
