@@ -52,7 +52,12 @@ describe("pruneLegacySiblings", () => {
 
 	it("only non-legacy entries → pruned: [], file unchanged", () => {
 		writeSettings({
-			packages: ["npm:pi-perplexity", "npm:@juicesharp/rpiv-todo", "npm:pi-subagents", "npm:pi-web-access"],
+			packages: [
+				"npm:pi-perplexity",
+				"npm:@juicesharp/rpiv-todo",
+				"npm:pi-subagents",
+				"npm:@juicesharp/rpiv-web-tools",
+			],
 		});
 		const before = readSettingsRaw();
 		expect(pruneLegacySiblings()).toEqual({ pruned: [] });
@@ -80,7 +85,7 @@ describe("pruneLegacySiblings", () => {
 				"npm:pi-perplexity",
 				"npm:pi-subagents",
 				"npm:@juicesharp/rpiv-todo",
-				"/Users/x/rpiv-mono/packages/rpiv-pi",
+				"/repo/packages/rpiv-pi",
 				null,
 				42,
 				"npm:@tintinweb/pi-subagents",
@@ -93,29 +98,29 @@ describe("pruneLegacySiblings", () => {
 				"npm:pi-perplexity",
 				"npm:pi-subagents",
 				"npm:@juicesharp/rpiv-todo",
-				"/Users/x/rpiv-mono/packages/rpiv-pi",
+				"/repo/packages/rpiv-pi",
 				null,
 				42,
 			],
 		});
 	});
 
-	it("mixed list: prunes rpiv-web-tools only, preserves pi-web-access and other entries", () => {
+	it("mixed list: prunes pi-web-access only, preserves rpiv-web-tools and other entries", () => {
 		writeSettings({
 			packages: [
 				"npm:pi-perplexity",
-				"npm:pi-web-access",
+				"npm:@juicesharp/rpiv-web-tools",
 				"npm:@juicesharp/rpiv-todo",
-				"/Users/x/rpiv-mono/packages/rpiv-web-tools",
+				"/repo/packages/pi-web-access",
 				null,
 				42,
-				"npm:@juicesharp/rpiv-web-tools",
+				"npm:pi-web-access",
 			],
 		});
 		const result = pruneLegacySiblings();
-		expect(result.pruned).toEqual(["/Users/x/rpiv-mono/packages/rpiv-web-tools", "npm:@juicesharp/rpiv-web-tools"]);
+		expect(result.pruned).toEqual(["/repo/packages/pi-web-access", "npm:pi-web-access"]);
 		expect(readSettings()).toEqual({
-			packages: ["npm:pi-perplexity", "npm:pi-web-access", "npm:@juicesharp/rpiv-todo", null, 42],
+			packages: ["npm:pi-perplexity", "npm:@juicesharp/rpiv-web-tools", "npm:@juicesharp/rpiv-todo", null, 42],
 		});
 	});
 
@@ -171,7 +176,12 @@ describe("findLegacySiblings (read-only scan)", () => {
 
 	it("only non-legacy entries → []", () => {
 		writeSettings({
-			packages: ["npm:pi-perplexity", "npm:@juicesharp/rpiv-todo", "npm:pi-subagents", "npm:pi-web-access"],
+			packages: [
+				"npm:pi-perplexity",
+				"npm:@juicesharp/rpiv-todo",
+				"npm:pi-subagents",
+				"npm:@juicesharp/rpiv-web-tools",
+			],
 		});
 		expect(findLegacySiblings()).toEqual([]);
 	});
@@ -186,19 +196,12 @@ describe("findLegacySiblings (read-only scan)", () => {
 		expect(readSettingsRaw()).toBe(before);
 	});
 
-	it("finds rpiv-web-tools legacy entries without mutating settings.json", () => {
+	it("finds pi-web-access legacy entries without mutating settings.json", () => {
 		writeSettings({
-			packages: [
-				"npm:pi-web-access",
-				"npm:@juicesharp/rpiv-web-tools",
-				"/Users/x/rpiv-mono/packages/rpiv-web-tools",
-			],
+			packages: ["npm:pi-web-access", "npm:@juicesharp/rpiv-web-tools", "/repo/packages/pi-web-access"],
 		});
 		const before = readSettingsRaw();
-		expect(findLegacySiblings()).toEqual([
-			"npm:@juicesharp/rpiv-web-tools",
-			"/Users/x/rpiv-mono/packages/rpiv-web-tools",
-		]);
+		expect(findLegacySiblings()).toEqual(["npm:pi-web-access", "/repo/packages/pi-web-access"]);
 		expect(readSettingsRaw()).toBe(before);
 	});
 

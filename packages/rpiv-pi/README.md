@@ -8,9 +8,9 @@
   </a>
 </div>
 
-> **Pi compatibility** - `rpiv-pi` `1.13.x` targets `@earendil-works/pi-coding-agent` `0.74.x`, `pi-subagents` `0.25.x`, and `pi-web-access` `0.10.x`. If you see peer-dep resolution issues after a Pi upgrade, open an issue.
+> **Pi compatibility** - `rpiv-pi` `1.13.x` targets `@earendil-works/pi-coding-agent` `0.74.x`, `pi-subagents` `0.25.x`, and `@juicesharp/rpiv-web-tools` `1.13.x`. If you see peer-dep resolution issues after a Pi upgrade, open an issue.
 
-> **⚠️ Upgrading from the tintinweb runtime** - rpiv-pi uses nicobailon's `pi-subagents` again and now expects `pi-web-access` instead of `rpiv-web-tools` for web research. On first launch after upgrade you'll see missing-sibling warnings - **run `/rpiv-setup` once and restart Pi**. The setup dialog previews the changes (install `pi-subagents` + `pi-web-access`, remove stale `@tintinweb/pi-subagents` and `rpiv-web-tools` entries from `~/.pi/agent/settings.json`) and applies them only after you confirm. After restart, run `/rpiv-update-agents` to refresh the bundled specialist frontmatters. Customised `<cwd>/.pi/agents/*.md` files are not touched. The dispatch tool is `subagent` again (`agent` / `task` params). Local `file:` installs of both `pi-subagents` and `pi-web-access` are recognized as satisfied.
+> **⚠️ Upgrading from the tintinweb runtime** - rpiv-pi uses nicobailon's `pi-subagents` again and expects `@juicesharp/rpiv-web-tools` for web research. On first launch after upgrade you'll see missing-sibling warnings - **run `/rpiv-setup` once and restart Pi**. The setup dialog previews the changes (install `pi-subagents` + `@juicesharp/rpiv-web-tools`, remove stale `@tintinweb/pi-subagents` and `pi-web-access` entries from `~/.pi/agent/settings.json`) and applies them only after you confirm. After restart, run `/rpiv-update-agents` to refresh the bundled specialist frontmatters. Customised `<cwd>/.pi/agents/*.md` files are not touched. The dispatch tool is `subagent` again (`agent` / `task` params). Local `file:` installs of both `pi-subagents` and `rpiv-web-tools` are recognized as satisfied.
 
 Skill-based development workflow for [Pi Agent](https://github.com/badlogic/pi-mono) - discover, research, design, plan, implement, and validate. rpiv-pi extends Pi Agent with a pipeline of chained AI skills, codebase-memory-first discovery specialists, selective review/history/web subagents, and session lifecycle hooks for automatic context injection.
 
@@ -82,7 +82,7 @@ pi install npm:@juicesharp/rpiv-pi
 4. *(Optional)* Use the bundled web-search curator:
 
 ```
-/websearch
+/web-tools
 ```
 
 ### First Session
@@ -174,7 +174,7 @@ Invoke via `/skill:<name>` from inside a Pi Agent session.
 | `/btw` | Ask a side question without polluting the main conversation _(requires `@juicesharp/rpiv-btw`, opt-in)_ |
 | `/languages` | Pick the UI language for rpiv-* TUI strings (Deutsch / English / Español / Français / Português / Português (Brasil) / Русский / Українська) |
 | `/todos` | Show current todo list |
-| `/websearch` | Open pi-web-access search/curation UI |
+| `/web-tools` | Configure rpiv-web-tools web search/fetch providers |
 
 ### Agents
 
@@ -210,7 +210,7 @@ Pi Agent discovers extensions via `"extensions": ["./extensions"]` and skills vi
 
 ## Configuration
 
-- **Web search** - `pi-web-access` works zero-config with Exa MCP. For direct API providers or overrides, edit `~/.pi/web-search.json` (for example `exaApiKey`, `perplexityApiKey`, `geminiApiKey`) or set env vars such as `EXA_API_KEY`, `PERPLEXITY_API_KEY`, or `GEMINI_API_KEY`. Use `/websearch` for the interactive curator, or `/curator` to toggle its workflow.
+- **Web search** - `@juicesharp/rpiv-web-tools` provides `web_search` and `web_fetch` with pluggable providers. Configure it with `/web-tools`, edit `~/.config/rpiv-web-tools/config.json`, or set the matching provider env var.
 - **Advisor** - run `/advisor` to select a reviewer model and reasoning effort
 - **Side questions** _(opt-in: `pi install npm:@juicesharp/rpiv-btw`)_ - type `/btw <question>` anytime (even mid-stream) to ask the primary model a one-off question; answer appears in a borderless bottom overlay and never enters the main conversation
 - **UI language** - run `/languages` to pick the locale for rpiv-* TUI strings, or pass `pi --locale <code>` at startup. Detection priority: flag → `~/.config/rpiv-i18n/locale.json` → `LANG` / `LC_ALL` → English. LLM-facing copy stays English by design
@@ -231,7 +231,7 @@ Pi Agent discovers extensions via `"extensions": ["./extensions"]` and skills vi
 | Warning about missing siblings on session start | Sibling plugins not installed | Run `/rpiv-setup` |
 | `/rpiv-setup` fails on a package | Network or registry issue | Check connection, retry with `pi install npm:<pkg>`, re-run `/rpiv-setup` |
 | `/rpiv-setup` says "requires interactive mode" | Running in headless mode | Install manually: `pi install npm:<pkg>` for each sibling |
-| `web_search` or `fetch_content` errors | Search/content provider unavailable or not configured | Check `~/.pi/web-search.json`, try `/websearch`, or set the matching env var (for example `EXA_API_KEY`, `PERPLEXITY_API_KEY`, `GEMINI_API_KEY`) |
+| `web_search` or `web_fetch` errors | Search/content provider unavailable or not configured | Check `~/.config/rpiv-web-tools/config.json`, try `/web-tools`, or set the matching provider env var |
 | `advisor` tool not available after upgrade | Advisor model selection lost | Run `/advisor` to re-select a model |
 | Skills hang or serialize agent calls | Agent concurrency too low | Open `/agents`, raise `Settings → Max concurrency` |
 

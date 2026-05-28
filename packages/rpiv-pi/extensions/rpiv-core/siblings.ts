@@ -46,9 +46,9 @@ export const SIBLINGS: readonly SiblingPlugin[] = [
 		provides: "i18n SDK for Pi extensions — /languages command + --locale flag + registerStrings/scope/tr API",
 	},
 	{
-		pkg: "npm:pi-web-access",
-		matches: /pi-web-access(?![-\w])/i,
-		provides: "web_search + fetch_content + get_search_content tools + /websearch",
+		pkg: "npm:@juicesharp/rpiv-web-tools",
+		matches: /rpiv-web-tools(?![-\w])/i,
+		provides: "web_search + web_fetch tools + /web-tools command",
 	},
 	{
 		pkg: "npm:@juicesharp/rpiv-args",
@@ -84,8 +84,8 @@ export const LEGACY_SIBLINGS: readonly LegacyPackage[] = [
 		reason: "superseded by pi-subagents (nicobailon fork)",
 	},
 	{
-		label: "rpiv-web-tools",
-		matches: /rpiv-web-tools(?![-\w])/i,
-		reason: "superseded by pi-web-access to avoid duplicate web_search tool registration",
+		label: "pi-web-access",
+		matches: /pi-web-access(?![-\w])/i,
+		reason: "superseded by rpiv-web-tools to avoid duplicate web_search tool registration",
 	},
 ];

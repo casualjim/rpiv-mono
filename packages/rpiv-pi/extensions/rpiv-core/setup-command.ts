@@ -30,7 +30,7 @@ const msgInstalledLine = (pkgs: string[]) => `✓ Installed: ${pkgs.join(", ")}`
 const msgFailedHeader = () => `✗ Failed:`;
 const msgFailedLine = (pkg: string, err: string) => `  ${pkg}: ${err}`;
 const msgLegacyPruned = (entries: string[]) =>
-	`Removed legacy subagent library from settings.json: ${entries.join(", ")}. Run \`pi uninstall\` to free disk space, then restart Pi.`;
+	`Removed legacy sibling package from settings.json: ${entries.join(", ")}. Run \`pi uninstall\` to free disk space, then restart Pi.`;
 
 type UI = {
 	notify: (msg: string, sev: "info" | "warning" | "error") => void;

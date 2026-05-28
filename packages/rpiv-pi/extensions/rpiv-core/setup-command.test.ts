@@ -137,7 +137,7 @@ describe("/rpiv-setup — post-confirm prune execution", () => {
 		await captured.commands.get("rpiv-setup")?.handler("", ctx as never);
 		expect(pruneLegacySiblings).toHaveBeenCalledTimes(1);
 		const pruneNotify = (ctx.ui.notify as ReturnType<typeof vi.fn>).mock.calls.find(
-			(c) => typeof c[0] === "string" && c[0].startsWith("Removed legacy subagent library"),
+			(c) => typeof c[0] === "string" && c[0].startsWith("Removed legacy sibling package"),
 		);
 		expect(pruneNotify).toBeDefined();
 		expect(pruneNotify?.[0]).toContain("npm:@tintinweb/pi-subagents");

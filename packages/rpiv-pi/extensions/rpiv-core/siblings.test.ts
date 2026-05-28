@@ -22,8 +22,8 @@ describe("SIBLINGS registry", () => {
 		expect(SIBLINGS.find((s) => s.pkg === "npm:@juicesharp/rpiv-btw")).toBeUndefined();
 	});
 
-	it("does NOT list rpiv-web-tools as an active sibling", () => {
-		expect(SIBLINGS.find((s) => s.pkg === "npm:@juicesharp/rpiv-web-tools")).toBeUndefined();
+	it("lists rpiv-web-tools as an active sibling", () => {
+		expect(SIBLINGS.find((s) => s.pkg === "npm:@juicesharp/rpiv-web-tools")).toBeDefined();
 	});
 
 	for (const s of SIBLINGS) {
@@ -74,20 +74,20 @@ describe("LEGACY_SIBLINGS registry", () => {
 		expect(tintinweb?.matches.test("@tintinweb/pi-subagents-legacy")).toBe(false);
 	});
 
-	it("lists rpiv-web-tools for pruning", () => {
-		const entry = LEGACY_SIBLINGS.find((l) => l.label === "rpiv-web-tools");
+	it("lists pi-web-access for pruning", () => {
+		const entry = LEGACY_SIBLINGS.find((l) => l.label === "pi-web-access");
 		expect(entry).toBeDefined();
-		expect(entry?.matches.test("npm:@juicesharp/rpiv-web-tools")).toBe(true);
-		expect(entry?.matches.test("/Users/dev/rpiv-mono/packages/rpiv-web-tools")).toBe(true);
+		expect(entry?.matches.test("npm:pi-web-access")).toBe(true);
+		expect(entry?.matches.test("/repo/packages/pi-web-access")).toBe(true);
 	});
 
-	it("rpiv-web-tools legacy match does NOT catch pi-web-access", () => {
-		const webTools = LEGACY_SIBLINGS.find((l) => l.label === "rpiv-web-tools");
-		expect(webTools?.matches.test("pi-web-access")).toBe(false);
+	it("pi-web-access legacy match does NOT catch rpiv-web-tools", () => {
+		const webAccess = LEGACY_SIBLINGS.find((l) => l.label === "pi-web-access");
+		expect(webAccess?.matches.test("rpiv-web-tools")).toBe(false);
 	});
 
-	it("rpiv-web-tools legacy match does NOT catch rpiv-web-tools-legacy", () => {
-		const webTools = LEGACY_SIBLINGS.find((l) => l.label === "rpiv-web-tools");
-		expect(webTools?.matches.test("rpiv-web-tools-legacy")).toBe(false);
+	it("pi-web-access legacy match does NOT catch pi-web-access-legacy", () => {
+		const webAccess = LEGACY_SIBLINGS.find((l) => l.label === "pi-web-access");
+		expect(webAccess?.matches.test("pi-web-access-legacy")).toBe(false);
 	});
 });
